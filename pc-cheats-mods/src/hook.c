@@ -127,9 +127,11 @@ static void write_code(u8 *p, const u8 *bytes, u32 n)
 static int hook_jmp(u32 bit, u32 va, const u8 *expect, u32 n, void *stub)
 {
     u8 *p = (u8 *)RVA(va);
+    u8 b[16];
+    if (n < 5 || n > sizeof b)   /* jmp rel32 needs 5 bytes; b holds at most 16 */
+        return 0;
     if (!same(p, expect, n))
         return 0;
-    u8 b[16];
     b[0] = 0xE9;
     u32 rel = (u32)stub - (u32)(p + 5);
     memcpy(b + 1, &rel, 4);
